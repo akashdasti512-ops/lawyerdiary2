@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Anwaar Hussain Advocate — Hearing Diary</title>
+<style>
+  :root{
+    --ink:#12182B; --panel:#1B2340; --panel-line:#2C3660;
+    --paper:#F4EFE4; --brass:#C9A05C; --muted:#8991B8;
+    --urgent:#E4544A; --important:#E5943A; --completed:#4CA96A; --upcoming:#5B8DEF;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ink);color:var(--paper);font-family:Georgia,serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 24px 64px;}
+  button{font-family:inherit;cursor:pointer;}
+  .icon-btn{background:transparent;border:1px solid var(--panel-line);border-radius:5px;color:var(--paper);
+    padding:7px 12px;font-size:12px;display:flex;align-items:center;gap:6px;}
+  .icon-btn:hover{border-color:var(--brass);}
+  .nav-btn{background:transparent;border:1px solid var(--panel-line);border-radius:4px;color:var(--paper);
+    width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
+  .view-btn{background:transparent;color:var(--paper);border:1px solid var(--brass);border-radius:4px;
+    padding:6px 14px;font-size:13px;text-transform:capitalize;}
+  .view-btn.active{background:var(--brass);color:var(--ink);}
+  .legend{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+  .legend span.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;}
+  .legend-item{display:flex;align-items:center;font-size:12px;color:var(--muted);}
+  .card{background:var(--panel);border-radius:6px;padding:12px 14px;margin-bottom:8px;border-left:3px solid var(--upcoming);}
+  .card .meta{font-size:12px;color:var(--brass);margin-bottom:3px;}
+  .card .title{font-weight:600;font-size:15px;}
+  .card .sub{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .send-btn{background:var(--brass);color:var(--ink);border:none;border-radius:4px;padding:4px 10px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;}
+  .send-btn:hover{opacity:0.9;}
+  .edit-btn{background:transparent;color:var(--paper);border:1px solid var(--panel-line);border-radius:4px;padding:4px 10px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;}
+  .edit-btn:hover{border-color:var(--brass);}
+  .del-btn{background:transparent;color:var(--urgent);border:1px solid var(--urgent);border-radius:4px;padding:4px 10px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;}
+  .call-btn{background:transparent;color:var(--upcoming);border:1px solid var(--upcoming);border-radius:4px;padding:4px 10px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;}
+  .call-btn:hover{background:var(--upcoming);color:var(--ink);}
+  .empty,.loading{text-align:center;padding:48px 0;color:var(--muted);font-style:italic;}
+  form.panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:20px;margin-bottom:20px;}
+  .form-title{font-size:14px;font-weight:600;margin-bottom:12px;}
+  label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;}
+  input,select,textarea{width:100%;background:var(--ink);border:1px solid var(--panel-line);border-radius:5px;
+    color:var(--paper);padding:8px 10px;font-size:13px;font-family:inherit;margin-bottom:12px;}
+  .two-col{display:flex;gap:10px;}
+  .two-col > div{flex:1;}
+  .form-error{color:var(--urgent);font-size:12px;margin-bottom:10px;}
+  .save-btn{background:var(--brass);color:var(--ink);border:none;border-radius:5px;padding:8px 16px;font-weight:600;}
+  .cancel-btn{background:transparent;color:var(--muted);border:1px solid var(--panel-line);border-radius:5px;padding:8px 16px;}
+  .datebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .date-controls{display:flex;align-items:center;gap:12px;font-size:14px;}
+
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .login-box{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:32px;width:100%;max-width:360px;}
+  .login-box .brand-mark{font-size:32px;display:block;text-align:center;margin-bottom:6px;}
+  .login-box h1{font-size:20px;margin:0 0 2px;text-align:center;}
+  .login-box .brand-sub{font-size:11px;color:var(--brass);letter-spacing:1px;text-transform:uppercase;text-align:center;margin-bottom:22px;}
+  .login-toggle{display:flex;gap:8px;margin-bottom:18px;}
+  .login-toggle button{flex:1;background:transparent;border:1px solid var(--panel-line);border-radius:5px;color:var(--muted);padding:8px 0;font-size:12px;font-weight:600;}
+  .login-toggle button.active{border-color:var(--brass);color:var(--brass);}
+
+  .site-header{background:linear-gradient(180deg,#1B2340,#161C34);border-bottom:2px solid var(--brass);}
+  .site-header-inner{max-width:900px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{font-size:28px;line-height:1;}
+  .brand h1{font-size:20px;margin:0;letter-spacing:0.3px;}
+  .brand-sub{font-size:11px;color:var(--brass);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+  .header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .user-chip{font-size:12px;color:var(--muted);margin-right:4px;}
+
+  .site-footer{border-top:1px solid var(--panel-line);margin-top:36px;}
+  .site-footer-inner{max-width:900px;margin:0 auto;padding:20px 24px 28px;display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);}
+  .footer-note{font-style:italic;}
+
+  .search-bar{display:flex;gap:8px;margin-bottom:16px;}
+  .search-bar input{margin-bottom:0;}
+  .search-clear{background:transparent;border:1px solid var(--panel-line);border-radius:5px;color:var(--paper);
+    padding:0 14px;font-size:12px;white-space:nowrap;}
+  .search-clear:hover{border-color:var(--brass);}
+  .search-info{font-size:12px;color:var(--muted);margin-bottom:14px;}
+
+  .stats-bar{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap;}
+  .stat-card{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:14px 16px;}
+  .stat-value{font-size:24px;font-weight:700;color:var(--brass);}
+  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
+
+  .day-group{margin-bottom:18px;}
+  .day-group-header{display:flex;justify-content:space-between;align-items:center;
+    padding:6px 2px;margin-bottom:8px;border-bottom:1px solid var(--panel-line);
+    font-size:13px;color:var(--brass);font-weight:600;}
+  .send-day-btn{background:transparent;color:var(--brass);border:1px solid var(--brass);
+    border-radius:4px;padding:5px 12px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;}
+  .send-day-btn:hover{background:var(--brass);color:var(--ink);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+const API = '/api';
+let token = localStorage.getItem('app_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('app_user') || 'null');
+let hearings = [];
+let state = { view:'weekly', anchor:new Date(), showForm:false, editingId:null, search:'', loginMode:'login' };
+
+const root = document.getElementById('root');
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', 'x-app-token': token, ...(opts.headers || {}) }
+  });
+  if (res.status === 401) {
+    token = ''; currentUser = null;
+    localStorage.removeItem('app_token'); localStorage.removeItem('app_user');
+    render();
+    throw new Error('Session expired — please sign in again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function fmtTime(t){
+  const [h,m] = t.split(':').map(Number);
+  const period = h>=12?'PM':'AM';
+  const h12 = ((h+11)%12)+1;
+  return `${h12}:${String(m).padStart(2,'0')} ${period}`;
+}
+
+const PRIORITY_STYLES = {
+  urgent: {color:'var(--urgent)', label:'Urgent'},
+  important: {color:'var(--important)', label:'Important'},
+  completed: {color:'var(--completed)', label:'Completed'},
+  upcoming: {color:'var(--upcoming)', label:'Upcoming'},
+};
+function styleForHearing(h){
+  if(h.status==='completed') return PRIORITY_STYLES.completed;
+  if(h.priority==='urgent') return PRIORITY_STYLES.urgent;
+  if(h.priority==='important') return PRIORITY_STYLES.important;
+  return PRIORITY_STYLES.upcoming;
+}
+
+function inRange(dateStr, view, anchor){
+  const d = new Date(dateStr+'T00:00:00');
+  if(view==='daily'){ return dateStr === anchor.toISOString().slice(0,10); }
+  if(view==='weekly'){
+    const start = new Date(anchor); start.setDate(start.getDate() - start.getDay());
+    const end = new Date(start); end.setDate(end.getDate()+7);
+    return d>=start && d<end;
+  }
+  return d.getFullYear()===anchor.getFullYear() && d.getMonth()===anchor.getMonth();
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str ?? '';
+  return d.innerHTML;
+}
+function escapeAttr(str){ return escapeHtml(str).replace(/"/g, '&quot;'); }
+
+function toLocalPhoneNumber(cell){ return (cell || '').replace(/\D/g, ''); }
+
+function buildGroupHearingMessage(){
+  return `السلام علیکم، کل آپ کے کیس کی سماعت ہے ۔آپ کا حاضر ہونا لازمی ہے، انوار حسین دستی ایڈووکیٹ`;
+}
+
+// ---------- Rendering ----------
+async function render(){
+  if(!token){ renderLogin(); return; }
+  root.innerHTML = `<div class="loading">Loading…</div>`;
+  try {
+    hearings = await api('/hearings');
+  } catch(e) {
+    if(!token) return;
+    root.innerHTML = `<div class="empty">Could not load hearings: ${escapeHtml(e.message)}</div>`;
+    return;
+  }
+  renderDiary();
+}
+
+function renderLogin(){
+  const isRegister = state.loginMode === 'register';
+  root.innerHTML = `
+  <div class="login-wrap">
+    <div class="login-box">
+      <span class="brand-mark">⚖️</span>
+      <h1>Anwaar Hussain Advocate</h1>
+      <div class="brand-sub">Hearing Diary System</div>
+
+      <div class="login-toggle">
+        <button id="tabLogin" class="${!isRegister ? 'active' : ''}">Sign in</button>
+        <button id="tabRegister" class="${isRegister ? 'active' : ''}">Create account</button>
+      </div>
+
+      <form id="authForm">
+        ${isRegister ? `
+          <label>Full name</label>
+          <input id="f_name" placeholder="e.g. Anwaar Hussain" required>
+        ` : ''}
+        <label>Email</label>
+        <input id="f_email" type="email" placeholder="you@example.com" required>
+        <label>Password</label>
+        <input id="f_password" type="password" placeholder="${isRegister ? 'At least 6 characters' : 'Your password'}" required>
+        <div id="authErr" class="form-error" style="display:none;"></div>
+        <button type="submit" class="save-btn" style="width:100%;padding:10px 0;font-size:14px;">
+          ${isRegister ? 'Create account' : 'Sign in'}
+        </button>
+      </form>
+    </div>
+  </div>`;
+
+  document.getElementById('tabLogin').onclick = () => { state.loginMode = 'login'; renderLogin(); };
+  document.getElementById('tabRegister').onclick = () => { state.loginMode = 'register'; renderLogin(); };
+
+  document.getElementById('authForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('f_email').value.trim();
+    const password = document.getElementById('f_password').value;
+    const name = isRegister ? document.getElementById('f_name').value.trim() : undefined;
+    const errBox = document.getElementById('authErr');
+    errBox.style.display = 'none';
+
+    try {
+      const res = await fetch(API + (isRegister ? '/register' : '/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isRegister ? { name, email, password } : { email, password })
+      });
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error || 'Something went wrong');
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('app_token', token);
+      localStorage.setItem('app_user', JSON.stringify(currentUser));
+      render();
+    } catch(err) {
+      errBox.style.display = 'block';
+      errBox.textContent = err.message;
+    }
+  };
+}
+
+function renderDiary(){
+  const searchTerm = state.search.trim().toLowerCase();
+  const isSearching = searchTerm.length > 0;
+
+  const filtered = (isSearching
+      ? hearings.filter(h =>
+          h.client_name.toLowerCase().includes(searchTerm) ||
+          (h.client_cell || '').replace(/\D/g,'').includes(searchTerm.replace(/\D/g,'')))
+      : hearings.filter(h => inRange(h.hearing_date, state.view, state.anchor))
+    ).sort((a,b) => (a.hearing_date+a.hearing_time).localeCompare(b.hearing_date+b.hearing_time));
+
+  const legendHtml = Object.values(PRIORITY_STYLES).map(s =>
+    `<div class="legend-item"><span class="dot" style="background:${s.color}"></span>${s.label}</div>`
+  ).join('');
+
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthlyCount = hearings.filter(h => h.hearing_date.startsWith(monthKey)).length;
+  const pendingCount = hearings.filter(h => h.status !== 'completed').length;
+  const totalCount = hearings.length;
+
+  const statsHtml = `
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-value">${totalCount}</div><div class="stat-label">Total Cases</div></div>
+    <div class="stat-card"><div class="stat-value">${monthlyCount}</div><div class="stat-label">This Month's Hearings</div></div>
+    <div class="stat-card"><div class="stat-value">${pendingCount}</div><div class="stat-label">Pending Cases</div></div>
+  </div>`;
+
+  const groups = {};
+  filtered.forEach(h => { (groups[h.hearing_date] = groups[h.hearing_date] || []).push(h); });
+  const dateKeys = Object.keys(groups).sort();
+
+  const cardsHtml = filtered.length === 0
+    ? `<div class="empty">${isSearching ? 'No clients match your search.' : 'No hearings in this range.'}</div>`
+    : dateKeys.map(dateStr => {
+        const dayHearings = groups[dateStr];
+        const cardsForDay = dayHearings.map(h => {
+          const s = styleForHearing(h);
+          return `
+          <div class="card" style="border-left-color:${s.color}">
+            <div class="meta">${h.hearing_date} · ${fmtTime(h.hearing_time)}</div>
+            <div class="title">${escapeHtml(h.case_title)}</div>
+            <div class="sub">
+              <span>📍 ${escapeHtml(h.court_name || '—')}</span>
+              <span>👤 ${escapeHtml(h.client_name)}</span>
+              <span>📱 ${escapeHtml(h.client_cell || '—')}</span>
+              <span style="margin-left:auto;display:flex;gap:8px;">
+                <button class="call-btn" data-tel="${escapeAttr(h.client_cell)}">📞 Call</button>
+                <button class="edit-btn" data-id="${h.id}">Edit</button>
+                <button class="del-btn" data-id="${h.id}">Delete</button>
+              </span>
+            </div>
+          </div>`;
+        }).join('');
+
+        return `
+        <div class="day-group">
+          <div class="day-group-header">
+            <span>${dateStr}</span>
+            <button class="send-day-btn" data-date="${dateStr}">Send message to all (${dayHearings.length})</button>
+          </div>
+          ${cardsForDay}
+        </div>`;
+      }).join('');
+
+  const dateNavHtml = isSearching
+    ? `<div class="search-info">Showing ${filtered.length} result(s) for "${escapeHtml(state.search)}"</div>`
+    : `
+    <div class="datebar">
+      <div style="display:flex;gap:6px;">
+        <button class="view-btn ${state.view==='daily'?'active':''}" data-view="daily">daily</button>
+        <button class="view-btn ${state.view==='weekly'?'active':''}" data-view="weekly">weekly</button>
+        <button class="view-btn ${state.view==='monthly'?'active':''}" data-view="monthly">monthly</button>
+      </div>
+      <div class="date-controls">
+        <button class="nav-btn" id="prevBtn">‹</button>
+        <span>${state.anchor.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+        <button class="nav-btn" id="nextBtn">›</button>
+      </div>
+    </div>`;
+
+  root.innerHTML = `
+  <div class="site-header">
+    <div class="site-header-inner">
+      <div class="brand">
+        <span class="brand-mark">⚖️</span>
+        <div>
+          <h1>Anwaar Hussain Advocate</h1>
+          <div class="brand-sub">Hearing Diary System</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="user-chip">👤 ${escapeHtml(currentUser ? currentUser.name : '')}</span>
+        <button class="icon-btn" id="newBtn">＋ New hearing</button>
+        <button class="icon-btn" id="signOutBtn">⎋ Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    ${statsHtml}
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search by client name or phone number…" value="${escapeAttr(state.search)}">
+      ${isSearching ? `<button class="search-clear" id="clearSearchBtn">Clear</button>` : ''}
+    </div>
+
+    <div id="formSlot"></div>
+
+    ${dateNavHtml}
+
+    <div class="legend">${legendHtml}</div>
+
+    ${cardsHtml}
+  </div>
+
+  <div class="site-footer">
+    <div class="site-footer-inner">
+      <div>© ${new Date().getFullYear()} Anwaar Hussain Advocate — Hearing Diary</div>
+      <div class="footer-note">Signed in as ${escapeHtml(currentUser ? currentUser.email : '')}</div>
+    </div>
+  </div>`;
+
+  document.getElementById('newBtn').onclick = () => {
+    if(state.showForm && !state.editingId){ state.showForm = false; }
+    else { state.editingId = null; state.showForm = true; }
+    renderDiary();
+    if(state.showForm) renderForm();
+  };
+  document.getElementById('signOutBtn').onclick = async () => {
+    try { await api('/logout', { method: 'POST' }); } catch(e) {}
+    token = ''; currentUser = null;
+    localStorage.removeItem('app_token'); localStorage.removeItem('app_user');
+    render();
+  };
+  document.querySelectorAll('.view-btn').forEach(b => b.onclick = () => { state.view = b.dataset.view; renderDiary(); });
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if(prevBtn) prevBtn.onclick = () => shift(-1);
+  if(nextBtn) nextBtn.onclick = () => shift(1);
+
+  document.querySelectorAll('.call-btn').forEach(b => b.onclick = () => {
+    const tel = b.dataset.tel;
+    if(!tel){ alert('No cell number saved for this client.'); return; }
+    window.location.href = `tel:${tel.replace(/\D/g,'')}`;
+  });
+
+  document.querySelectorAll('.edit-btn').forEach(b => b.onclick = () => {
+    state.editingId = b.dataset.id;
+    state.showForm = true;
+    renderDiary();
+    renderForm();
+  });
+
+  document.querySelectorAll('.del-btn').forEach(b => b.onclick = async () => {
+    if(!confirm('Delete this hearing?')) return;
+    try { await api('/hearings/' + b.dataset.id, { method: 'DELETE' }); render(); }
+    catch(e) { alert(e.message); }
+  });
+
+  document.querySelectorAll('.send-day-btn').forEach(b => b.onclick = () => sendAllForDate(b.dataset.date));
+
+  const searchInput = document.getElementById('searchInput');
+  searchInput.oninput = (e) => {
+    state.search = e.target.value;
+    renderDiary();
+    const el = document.getElementById('searchInput');
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  };
+  const clearBtn = document.getElementById('clearSearchBtn');
+  if(clearBtn) clearBtn.onclick = () => { state.search = ''; renderDiary(); };
+
+  if(state.showForm) renderForm();
+}
+
+// ---------- Sending: one client at a time, reliably, via the phone's own SMS app ----------
+let sendQueue = [];
+
+function sendAllForDate(dateStr){
+  const list = hearings.filter(h => h.hearing_date === dateStr && h.client_cell);
+  if(list.length === 0){ alert('No hearings with a saved cell number on this date.'); return; }
+  sendQueue = list.slice();
+  advanceSendQueue(dateStr);
+}
+
+function advanceSendQueue(dateStr){
+  if(sendQueue.length === 0){ renderDiary(); return; }
+  const h = sendQueue.shift();
+  const number = toLocalPhoneNumber(h.client_cell);
+  const text = encodeURIComponent(buildGroupHearingMessage());
+  renderSendQueueBanner(dateStr, h);
+  window.location.href = `sms:${number}?&body=${text}`;
+}
+
+function renderSendQueueBanner(dateStr, currentHearing){
+  const slot = document.getElementById('formSlot');
+  if(!slot) return;
+  slot.innerHTML = `
+  <div class="panel" style="border:1px solid var(--brass);">
+    <div class="form-title">Sending messages for ${dateStr}</div>
+    <div style="font-size:13px;margin-bottom:12px;">
+      Opening SMS for <strong>${escapeHtml(currentHearing.client_name)}</strong>
+      (${escapeHtml(currentHearing.client_cell)}) — ${sendQueue.length} more after this one.
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button type="button" class="save-btn" id="nextSendBtn">Sent — Next client</button>
+      <button type="button" class="cancel-btn" id="cancelSendBtn">Stop</button>
+    </div>
+  </div>`;
+  document.getElementById('nextSendBtn').onclick = () => advanceSendQueue(dateStr);
+  document.getElementById('cancelSendBtn').onclick = () => { sendQueue = []; renderDiary(); };
+}
+
+function shift(delta){
+  const next = new Date(state.anchor);
+  if(state.view==='daily') next.setDate(next.getDate()+delta);
+  else if(state.view==='weekly') next.setDate(next.getDate()+delta*7);
+  else next.setMonth(next.getMonth()+delta);
+  state.anchor = next;
+  renderDiary();
+}
+
+function renderForm(){
+  const editing = state.editingId ? hearings.find(h => h.id === state.editingId) : null;
+  const slot = document.getElementById('formSlot');
+  slot.innerHTML = `
+  <form class="panel" id="hearingForm">
+    <div class="form-title">${editing ? 'Edit Hearing' : 'New Hearing'}</div>
+
+    <label>Case / Client title</label>
+    <input id="f_title" placeholder="e.g. State vs. Ahmed Khan" value="${editing ? escapeAttr(editing.case_title) : ''}" required>
+
+    <label>Client name</label>
+    <input id="f_client" placeholder="e.g. Ahmed Khan" value="${editing ? escapeAttr(editing.client_name) : ''}" required>
+
+    <label>Client cell number</label>
+    <input id="f_cell" placeholder="e.g. 03001234567" value="${editing ? escapeAttr(editing.client_cell) : ''}" required>
+
+    <div class="two-col">
+      <div>
+        <label>Date</label>
+        <input id="f_date" type="date" value="${editing ? editing.hearing_date : ''}" required>
+      </div>
+      <div>
+        <label>Time</label>
+        <input id="f_time" type="time" value="${editing ? editing.hearing_time : ''}" required>
+      </div>
+    </div>
+
+    <label>Court</label>
+    <input id="f_court" placeholder="e.g. Sindh High Court, Court No. 3" value="${editing ? escapeAttr(editing.court_name) : ''}">
+
+    <label>Priority</label>
+    <select id="f_priority">
+      <option value="normal" ${editing && editing.priority==='normal' ? 'selected' : ''}>Normal</option>
+      <option value="important" ${editing && editing.priority==='important' ? 'selected' : ''}>Important</option>
+      <option value="urgent" ${editing && editing.priority==='urgent' ? 'selected' : ''}>Urgent</option>
+    </select>
+
+    <label>Status</label>
+    <select id="f_status">
+      <option value="upcoming" ${editing && editing.status==='upcoming' ? 'selected' : ''}>Upcoming</option>
+      <option value="completed" ${editing && editing.status==='completed' ? 'selected' : ''}>Completed</option>
+    </select>
+
+    <div id="f_error" class="form-error" style="display:none;"></div>
+
+    <div style="display:flex;gap:10px;">
+      <button type="submit" class="save-btn">${editing ? 'Update hearing' : 'Save hearing'}</button>
+      <button type="button" class="cancel-btn" id="cancelBtn">Cancel</button>
+    </div>
+  </form>`;
+
+  document.getElementById('cancelBtn').onclick = () => { state.showForm = false; state.editingId = null; renderDiary(); };
+  document.getElementById('hearingForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const payload = {
+      case_title: document.getElementById('f_title').value.trim(),
+      client_name: document.getElementById('f_client').value.trim(),
+      client_cell: document.getElementById('f_cell').value.trim(),
+      hearing_date: document.getElementById('f_date').value,
+      hearing_time: document.getElementById('f_time').value,
+      court_name: document.getElementById('f_court').value.trim(),
+      priority: document.getElementById('f_priority').value,
+      status: document.getElementById('f_status').value,
+    };
+    if(!payload.case_title || !payload.client_name || !payload.client_cell || !payload.hearing_date || !payload.hearing_time){
+      const err = document.getElementById('f_error');
+      err.style.display = 'block';
+      err.textContent = 'Please fill in title, client, cell number, date and time.';
+      return;
+    }
+    try {
+      if(editing){ await api('/hearings/' + editing.id, { method: 'PUT', body: JSON.stringify(payload) }); }
+      else { await api('/hearings', { method: 'POST', body: JSON.stringify(payload) }); }
+      state.showForm = false;
+      state.editingId = null;
+      render();
+    } catch(err) {
+      const errBox = document.getElementById('f_error');
+      errBox.style.display = 'block';
+      errBox.textContent = err.message;
+    }
+  };
+}
+
+render();
+</script>
+</body>
+</html>
